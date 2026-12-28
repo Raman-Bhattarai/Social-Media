@@ -10,6 +10,6 @@ namespace Services.Interface
     public interface IMediaInterface
     {
         Task<MediaFilesResponse> MediaFiles(MediaFilesModel request);
-        Task<PostMediaResponse> PostMedia(PostMediaModel request);
+        //Task<PostMediaResponse> PostMedia(PostMediaModel request);
     }
 }

@@ -17,11 +17,11 @@ namespace Services.Social
         Task UpdatePageCredentials(string pageId, string accessToken, string? instagramBusinessAccountID, long postPlatformId);
         Task<TokenRefreshModel?> GetRefreshCredentials(long scheduleId);
         Task<TokenRefreshModel?> GetTokenRefreshModel(long platformPostId);
-        Task<AnalyticsCredentials?> GetAnalyticsCredentials(long PlatformPostId);
+        Task<AnalyticsCredentials?> GetAnalyticsCredentials(AnalyticsRequest request);
         Task SaveMediaIdAsync(long internalPostId, string storagePath, string media_id_string);
         Task<List<string>> GetMediaListAsync(long postPlatformId);
         Task<string?> GetMediaIdAsync(long postPlatformId, string storagePath);
         Task SaveAnalytics(AnalyticsDataModel request);
-        Task<AnalyticsDataModel?> GetAnalyticsData(long PostPlatformID);
+        Task<AnalyticsDataModel?> GetAnalyticsData(AnalyticsRequest request);
     }
 }

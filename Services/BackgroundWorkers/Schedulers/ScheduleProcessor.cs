@@ -55,7 +55,6 @@ namespace Services.BackgroundWorkers.Schedulers
         }
 
         // Processes a single scheduled post.
-        [DisableConcurrentExecution]
         private async Task ProcessSingle(
             ScheduledPostPayload payload,
             CancellationToken token)

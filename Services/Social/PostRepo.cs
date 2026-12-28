@@ -16,7 +16,7 @@ namespace Services.Social
     {
         public Task SavePostIdAsync(long postPlatformId, string platformPostId, long? PostPlatformIdd) =>
             DBHelper.RunProcWithoutReturn(
-                "sp_post_platform",
+                "sp_worker_post_platform",
                 new
                 {
                     flag = "U",
@@ -27,7 +27,7 @@ namespace Services.Social
 
         public Task<string?> GetPostIdAsync(long postPlatformId) =>
             DBHelper.RunProcFirstOrDefault<string>(
-                "sp_post_platform",
+                "sp_worker_post_platform",
                 new
                 {
                     flag = "G",
@@ -35,20 +35,22 @@ namespace Services.Social
                 }
             );
 
-        public Task<AnalyticsCredentials?> GetAnalyticsCredentials(long platformPostId) =>
+        public Task<AnalyticsCredentials?> GetAnalyticsCredentials(AnalyticsRequest request) =>
             DBHelper.RunProcFirstOrDefault<AnalyticsCredentials>(
-                "sp_post_platform",
+                "sp_worker_post_platform",
                 new
                 {
                     flag = "AC",
-                    post_platform_id = platformPostId
+                    userid = request.UserID,
+                    authcode = request.AuthCode,
+                    post_platform_id = request.PostPlatformID
                 }
             );
 
         public async Task<PostData?> GetAllDataForPosting(long scheduleId)
         {
             var dbData = await DBHelper.RunProcFirstOrDefault<PostDataDb>(
-                "sp_post_platform",
+                "sp_worker_post_platform",
                 new
                 {
                     flag = "GAC",
@@ -76,7 +78,7 @@ namespace Services.Social
 
         public Task UpdateCredentialAsync(TokenRefreshModel credential) =>
             DBHelper.RunProcWithoutReturn(
-                "sp_social_account",
+                "sp_worker_social_account",
                 new
                 {
                     flag = "UC",
@@ -90,7 +92,7 @@ namespace Services.Social
 
         public Task<TokenRefreshModel?> GetRefreshCredentials(long scheduleId) =>
             DBHelper.RunProcFirstOrDefault<TokenRefreshModel>(
-                "sp_social_account",
+                "sp_worker_social_account",
                 new
                 {
                     flag = "GC",
@@ -100,7 +102,7 @@ namespace Services.Social
 
         public Task<TokenRefreshModel?> GetTokenRefreshModel(long postPlatformID) =>
             DBHelper.RunProcFirstOrDefault<TokenRefreshModel>(
-                "sp_social_account",
+                "sp_worker_social_account",
                 new
                 {
                     flag = "GCC",
@@ -110,7 +112,7 @@ namespace Services.Social
 
         public Task UpdatePageCredentials(string pageId, string accessToken, string? instagramBusinessAccountID, long postPlatformId) =>
             DBHelper.RunProcWithoutReturn(
-                "sp_social_account",
+                "sp_worker_social_account",
                 new
                 {
                     flag = "UPC",
@@ -174,13 +176,15 @@ namespace Services.Social
                     fetched_at = request.FetchedTime
                 });
 
-        public Task<AnalyticsDataModel?> GetAnalyticsData(long PostPlatformID) =>
+        public Task<AnalyticsDataModel?> GetAnalyticsData(AnalyticsRequest request) =>
             DBHelper.RunProcFirstOrDefault<AnalyticsDataModel>(
                 "sp_analytics",
                 new
                 {
                     flag = "SI",
-                    post_platform_id = PostPlatformID
+                    userid = request.UserID,
+                    authcode = request.AuthCode,
+                    post_platform_id = request.PostPlatformID
                 });
     }
 }

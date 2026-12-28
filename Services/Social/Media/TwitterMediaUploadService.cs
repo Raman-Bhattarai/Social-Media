@@ -1,4 +1,5 @@
-﻿using Model.SocialModel;
+﻿using Model;
+using Model.SocialModel;
 using Services.Interface;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace Services.Social.Media
             string filePath,
             long internalMediaId)
         {
+            filePath = PathConstant.media_path_from_url(filePath);
             if (!File.Exists(filePath))
                 throw new FileNotFoundException(
                     "Image file not found.", filePath);

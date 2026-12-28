@@ -18,30 +18,30 @@ namespace social_media.Controllers
         }
 
         [HttpPost, Route("~/api/facebook/analytics")]
-        public async Task<IActionResult> GetFacebookPostInsightsAsync(long platformPostId)
+        public async Task<IActionResult> GetFacebookPostInsightsAsync(AnalyticsRequest request)
         {
-            var data = await _unitOfWork.analyticsService.GetFacebookPostInsightsAsync(platformPostId);
+            var data = await _unitOfWork.analyticsService.GetFacebookPostInsightsAsync(request);
             return Ok(data);
         }
 
         [HttpPost, Route("~/api/instagram/analytics")]
-        public async Task<IActionResult> GetInstagramPostInsightsAsync(long platformPostId)
+        public async Task<IActionResult> GetInstagramPostInsightsAsync(AnalyticsRequest request)
         {
-            var data = await _unitOfWork.analyticsService.GetInstagramPostInsightsAsync(platformPostId);
+            var data = await _unitOfWork.analyticsService.GetInstagramPostInsightsAsync(request);
             return Ok(data);
         }
 
         [HttpPost, Route("~/api/linkedin/analytics")]
-        public async Task<IActionResult> GetLinkedInPostInsightsAsync(long platformPostId)
+        public async Task<IActionResult> GetLinkedInPostInsightsAsync(AnalyticsRequest request)
         {
-            var data = await _unitOfWork.analyticsService.GetLinkedInPostInsightsAsync(platformPostId);
+            var data = await _unitOfWork.analyticsService.GetLinkedInPostInsightsAsync(request);
             return Ok(data);
         }
 
         [HttpPost, Route("~/api/twitter/analytics")]
-        public async Task<IActionResult> GetTweetInsightsAsync(long platformPostId)
+        public async Task<IActionResult> GetTweetInsightsAsync(AnalyticsRequest request)
         {
-            var data = await _unitOfWork.analyticsService.GetTweetInsightsAsync(platformPostId);
+            var data = await _unitOfWork.analyticsService.GetTweetInsightsAsync(request);
             return Ok(data);
         }
     }

@@ -81,6 +81,7 @@ namespace Services.Service
                 var parameters = new DynamicParameters();
 
                 parameters.Add("@userid", request.UserID);
+                parameters.Add("@authcode", request.AuthCode);
                 parameters.Add("@flag", request.Flag);
                 parameters.Add("@post_platform_id", request.PostPlatformID);
                 parameters.Add("@post_id", request.PostID);

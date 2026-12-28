@@ -10,10 +10,10 @@ namespace Services.Interface
 {
     public interface IAnalyticsInterface
     {
-        Task<FacebookPostInsights> GetFacebookPostInsightsAsync(long platformPostId);
-        Task<InstagramPostInsights> GetInstagramPostInsightsAsync(long platformPostId);
-        Task<LinkedInPostInsights> GetLinkedInPostInsightsAsync(long platformPostId);
-        Task<TwitterPostInsights> GetTweetInsightsAsync(long platformPostId);
+        Task<FacebookPostInsights> GetFacebookPostInsightsAsync(AnalyticsRequest request);
+        Task<InstagramPostInsights> GetInstagramPostInsightsAsync(AnalyticsRequest request);
+        Task<LinkedInPostInsights> GetLinkedInPostInsightsAsync(AnalyticsRequest request);
+        Task<TwitterPostInsights> GetTweetInsightsAsync(AnalyticsRequest request);
 
         //Task<AnalyticsResponse> Analytics(AnalyticsModel request);
         //Task<JobLogsResponse> Jobs(JobLogsModel request);

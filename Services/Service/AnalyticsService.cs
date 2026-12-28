@@ -37,7 +37,7 @@ namespace Services.Service
         }
 
         // Fetch Facebook analytics data for a specific post
-        public async Task<FacebookPostInsights> GetFacebookPostInsightsAsync(long PostPlatformID)
+        public async Task<FacebookPostInsights> GetFacebookPostInsightsAsync(AnalyticsRequest request)
         {
             // Flag to ensure we only retry once after refreshing token
             var retryAfterRefresh = false;
@@ -47,7 +47,7 @@ namespace Services.Service
             {
                 JobType = "ANALYTICS_FETCH",
                 ReferenceType = "POST",
-                ReferenceId = PostPlatformID
+                ReferenceId = request.PostPlatformID
             });
 
             try
@@ -56,14 +56,14 @@ namespace Services.Service
                 while (true)
                 {
                     // Fetch stored credentials for the post
-                    var credentials = await _postRepo.GetAnalyticsCredentials(PostPlatformID);
+                    var credentials = await _postRepo.GetAnalyticsCredentials(request);
 
                     // If credentials are missing, fail early
                     if (credentials == null)
                         throw new InvalidOperationException("Analytics credentials not found");
 
                     // Decrypt stored access token before use
-                    var accessToken = _cryptoService.Decrypt(credentials.AccessToken);
+                    var accessToken = _cryptoService.Decrypt(credentials.PageAccessToken);
 
                     // Check if access token is expired
                     if (IsAccessTokenExpired(credentials.AccessTokenExpiresAt))
@@ -76,7 +76,7 @@ namespace Services.Service
                         retryAfterRefresh = true;
 
                         var refreshModel =
-                            await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                            await _postRepo.GetTokenRefreshModel(request.PostPlatformID);
 
                         await _tokenService.RefreshAndPersistTokenAsync(refreshModel, SocialPlatform.Facebook);
 
@@ -85,16 +85,14 @@ namespace Services.Service
 
                     // Define required Facebook metrics
                     var metrics = string.Join(",",
-                        "post_impressions",
-                        "post_engaged_users",
+                        "post_media_view",
+                        "post_total_media_view_unique",
                         "post_reactions_by_type_total",
                         "post_clicks"
                     );
 
                     // Construct Facebook Graph API request URL
-                    var url =
-                        $"https://graph.facebook.com/v18.0/{credentials.PlatformPostId}/insights" +
-                        $"?metric={metrics}&access_token={accessToken}";
+                    var url = $"https://graph.facebook.com/v18.0/{credentials.PlatformPostId}/insights" + $"?metric={metrics}&access_token={accessToken}";
 
                     // Make API request
                     var response = await _httpClient.GetAsync(url);
@@ -104,13 +102,9 @@ namespace Services.Service
                     {
                         retryAfterRefresh = true;
 
-                        var refreshModel =
-                            await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                        var refreshModel = await _postRepo.GetTokenRefreshModel(request.PostPlatformID);
 
-                        await _tokenService.RefreshAndPersistTokenAsync(
-                            refreshModel,
-                            SocialPlatform.Facebook
-                        );
+                        await _tokenService.RefreshAndPersistTokenAsync(refreshModel, SocialPlatform.Facebook);
 
                         continue; // Retry API call
                     }
@@ -125,7 +119,7 @@ namespace Services.Service
                     // Save fetched analytics data to database
                     await _postRepo.SaveAnalytics(new AnalyticsDataModel
                     {
-                        PostPlatformID = PostPlatformID, 
+                        PostPlatformID = request.PostPlatformID, 
                         Impressions = result.Impressions,
                         Reach = result.EngagedUsers,
                         Likes = result.Like,
@@ -148,7 +142,7 @@ namespace Services.Service
             catch (Exception ex)
             {
                 // Fallback: try to return last saved analytics data
-                var res = await _postRepo.GetAnalyticsData(PostPlatformID);
+                var res = await _postRepo.GetAnalyticsData(request);
 
                 // If no previous data exists, return empty result
                 if (res == null)
@@ -180,7 +174,7 @@ namespace Services.Service
         }
 
         // Fetch Instagram analytics data for a specific post
-        public async Task<InstagramPostInsights> GetInstagramPostInsightsAsync(long PostPlatformID)
+        public async Task<InstagramPostInsights> GetInstagramPostInsightsAsync(AnalyticsRequest request)
         {
             // Flag to prevent multiple token refresh attempts (avoids infinite loop)
             var retryAfterRefresh = false;
@@ -190,7 +184,7 @@ namespace Services.Service
             {
                 JobType = "ANALYTICS_FETCH",
                 ReferenceType = "POST",
-                ReferenceId = PostPlatformID
+                ReferenceId = request.PostPlatformID
             });
 
             try
@@ -199,7 +193,7 @@ namespace Services.Service
                 while (true)
                 {
                     // Retrieve stored credentials for this post
-                    var credentials = await _postRepo.GetAnalyticsCredentials(PostPlatformID);
+                    var credentials = await _postRepo.GetAnalyticsCredentials(request);
 
                     // Validate credentials existence
                     if (credentials == null)
@@ -219,7 +213,7 @@ namespace Services.Service
                         retryAfterRefresh = true;
 
                         // Fetch refresh token model and refresh token
-                        var refreshModel = await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                        var refreshModel = await _postRepo.GetTokenRefreshModel(request.PostPlatformID);
 
                         await _tokenService.RefreshAndPersistTokenAsync(
                             refreshModel,
@@ -231,7 +225,7 @@ namespace Services.Service
 
                     // Define Instagram insights metrics to fetch
                     var metrics =
-                        "impressions,reach,engagement,likes,comments,saved,shares";
+                        "views,reach,total_interactions,likes,comments,saved,shares";
 
                     // Construct Instagram Graph API request URL
                     var url =
@@ -249,7 +243,7 @@ namespace Services.Service
 
                         // Refresh token and retry request
                         var refreshModel =
-                            await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                            await _postRepo.GetTokenRefreshModel(request.PostPlatformID);
 
                         await _tokenService.RefreshAndPersistTokenAsync(
                             refreshModel,
@@ -270,7 +264,7 @@ namespace Services.Service
                     // Persist analytics data into database
                     await _postRepo.SaveAnalytics(new AnalyticsDataModel
                     {
-                        PostPlatformID = PostPlatformID,
+                        PostPlatformID = request.PostPlatformID,
                         Impressions = result.Impressions,
                         Reach = result.Reach,
                         Likes = result.Likes,
@@ -293,7 +287,7 @@ namespace Services.Service
             catch (Exception ex)
             {
                 // Fallback: attempt to retrieve last saved analytics data
-                var res = await _postRepo.GetAnalyticsData(PostPlatformID);
+                var res = await _postRepo.GetAnalyticsData(request);
 
                 // If no previous data exists, return empty result
                 if (res == null)
@@ -324,7 +318,7 @@ namespace Services.Service
         }
 
         // Fetch Linkedin analytics data for a specific post   
-        public async Task<LinkedInPostInsights> GetLinkedInPostInsightsAsync(long PostPlatformID)
+        public async Task<LinkedInPostInsights> GetLinkedInPostInsightsAsync(AnalyticsRequest requests)
         {
             // Flag to prevent multiple token refresh attempts (avoids infinite loop)
             var retryAfterRefresh = false;
@@ -334,7 +328,7 @@ namespace Services.Service
             {
                 JobType = "ANALYTICS_FETCH",
                 ReferenceType = "POST",
-                ReferenceId = PostPlatformID
+                ReferenceId = requests.PostPlatformID
             });
 
             try
@@ -343,7 +337,7 @@ namespace Services.Service
                 while (true)
                 {
                     // Retrieve stored credentials for this post
-                    var credentials = await _postRepo.GetAnalyticsCredentials(PostPlatformID);
+                    var credentials = await _postRepo.GetAnalyticsCredentials(requests);
 
                     // Validate credentials existence
                     if (credentials == null)
@@ -363,7 +357,7 @@ namespace Services.Service
                         retryAfterRefresh = true;
 
                         // Fetch refresh token model and refresh token    
-                        var refreshModel = await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                        var refreshModel = await _postRepo.GetTokenRefreshModel(requests.PostPlatformID);
 
                         await _tokenService.RefreshAndPersistTokenAsync(
                             refreshModel,
@@ -378,7 +372,7 @@ namespace Services.Service
                         $"https://api.linkedin.com/v2/organizationalEntityShareStatistics" +
                         $"?q=organizationalEntity" +
                         $"&organizationalEntity={credentials.OrganizationUrn}" +
-                        $"&shares[0]={credentials.PlatformPostId}";
+                        $"&ugcPosts[0]={credentials.PlatformPostId}";
 
                     // Prepare HTTP request with Bearer token authorization
                     var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -396,7 +390,7 @@ namespace Services.Service
 
                         // Refresh token and retry request
                         var refreshModel =
-                            await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                            await _postRepo.GetTokenRefreshModel(requests.PostPlatformID);
 
                         await _tokenService.RefreshAndPersistTokenAsync(
                             refreshModel,
@@ -418,7 +412,7 @@ namespace Services.Service
                     // Save analytics data into database
                     await _postRepo.SaveAnalytics(new AnalyticsDataModel
                     {
-                        PostPlatformID = PostPlatformID,
+                        PostPlatformID = requests.PostPlatformID,
                         Impressions = result.Impressions,
                         Reach = 0,                      // LinkedIn API does not provide reach in this endpoint
                         Likes = result.Likes,
@@ -441,7 +435,7 @@ namespace Services.Service
             catch (Exception ex)
             {
                 // Fallback: retrieve last saved analytics data
-                var res = await _postRepo.GetAnalyticsData(PostPlatformID);
+                var res = await _postRepo.GetAnalyticsData(requests);
 
                 // If no stored data exists, return empty result
                 if (res == null)
@@ -470,7 +464,7 @@ namespace Services.Service
         }
 
         // Fetch Twitter (X) analytics data for a specific tweet
-        public async Task<TwitterPostInsights> GetTweetInsightsAsync(long PostPlatformID)
+        public async Task<TwitterPostInsights> GetTweetInsightsAsync(AnalyticsRequest requests)
         {
             // Flag to prevent multiple token refresh attempts (avoids infinite retry loop)
             var retryAfterRefresh = false;
@@ -480,7 +474,7 @@ namespace Services.Service
             {
                 JobType = "ANALYTICS_FETCH",
                 ReferenceType = "POST",
-                ReferenceId = PostPlatformID
+                ReferenceId = requests.PostPlatformID
             });
 
             try
@@ -489,7 +483,7 @@ namespace Services.Service
                 while (true)
                 {
                     // Retrieve stored credentials for the tweet
-                    var credentials = await _postRepo.GetAnalyticsCredentials(PostPlatformID);
+                    var credentials = await _postRepo.GetAnalyticsCredentials(requests);
 
                     // Validate credentials existence
                     if (credentials == null)
@@ -510,7 +504,7 @@ namespace Services.Service
 
                         // Refresh access token using stored refresh model
                         var refreshModel =
-                            await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                            await _postRepo.GetTokenRefreshModel(requests.PostPlatformID);
 
                         await _tokenService.RefreshAndPersistTokenAsync(
                             refreshModel,
@@ -543,7 +537,7 @@ namespace Services.Service
 
                         // Refresh token and retry request
                         var refreshModel =
-                            await _postRepo.GetTokenRefreshModel(PostPlatformID);
+                            await _postRepo.GetTokenRefreshModel(requests.PostPlatformID);
 
                         await _tokenService.RefreshAndPersistTokenAsync(
                             refreshModel,
@@ -565,7 +559,7 @@ namespace Services.Service
                     // Save analytics data to database
                     await _postRepo.SaveAnalytics(new AnalyticsDataModel
                     {
-                        PostPlatformID = PostPlatformID,
+                        PostPlatformID = requests.PostPlatformID,
                         Impressions = 0,                    // Not provided in this endpoint
                         Reach = 0,                          // Not provided in this endpoint
                         Likes = result.Likes,
@@ -588,7 +582,7 @@ namespace Services.Service
             catch (Exception ex)
             {
                 // Fallback: retrieve last saved analytics data
-                var res = await _postRepo.GetAnalyticsData(PostPlatformID);
+                var res = await _postRepo.GetAnalyticsData(requests);
 
                 // If no stored data exists, return empty result
                 if (res == null)
@@ -906,7 +900,7 @@ namespace Services.Service
 
     //        parameters.Add("@flag", request.Flag);
     //        parameters.Add("@analytics_id", request.AnalyticsID);
-    //        parameters.Add("@post_platform_id", request.PostPlatformID);
+    //        parameters.Add("@post_platform_id", request.request.PostPlatformID);
 
     //        var data = await DBHelper.RunProc<dynamic>(sql, parameters);
 

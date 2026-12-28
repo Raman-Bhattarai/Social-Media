@@ -9,6 +9,7 @@ namespace Model.Model
     public class PlatformModel
     {
         public int UserID { get; set; }
+        public string? AuthCode { get; set; }
         public string Flag { get; set; }
         public int? PlatformID { get; set; }
         public string? PlatformName { get; set; }

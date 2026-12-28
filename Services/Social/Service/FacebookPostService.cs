@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Model;
 using Model.SocialModel;
 using Services.Social.Interface;
 using Services.Token.Interface;
@@ -84,6 +85,7 @@ namespace Services.Social.Service
             if (!string.IsNullOrEmpty(existingMediaIds))
                 return existingMediaIds;
 
+            imagePath = PathConstant.media_path_from_url(imagePath);
             if (!File.Exists(imagePath))
                 throw new FileNotFoundException("Image file not found", imagePath);
 

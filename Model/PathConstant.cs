@@ -34,6 +34,16 @@ namespace Model
         {
             return "C:\\easysoft\\assets\\elitesocial\\icon\\";
         }
+
+        public static string media_path_from_url(string url)
+        {
+            const string root = "https://testing.esnep.com/assets/elitesocial/medias/";
+            if (!url.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Unexpected media URL");
+
+            return @"C:\easysoft\assets\elitesocial\medias\" + url[root.Length..].Replace('/', '\\');
+        }
+
         public static string file_url_logo()
         {
             return "https://testing.esnep.com/assets/elitesocial/icon/";

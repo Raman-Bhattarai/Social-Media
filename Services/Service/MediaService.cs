@@ -104,49 +104,49 @@ namespace Services.Service
             return res;
         }
 
-        // Not Needed
-        public async Task<PostMediaResponse> PostMedia(PostMediaModel request)
-        {
-            var res = new PostMediaResponse();
-            try
-            {
-                var sql = "sp_post_media";
-                var parameters = new DynamicParameters();
+        // This method is not Needed but still kept if needed in future.
+        //public async Task<PostMediaResponse> PostMedia(PostMediaModel request)
+        //{
+        //    var res = new PostMediaResponse();
+        //    try
+        //    {
+        //        var sql = "sp_post_media";
+        //        var parameters = new DynamicParameters();
 
-                parameters.Add("@flag", request.Flag);
-                parameters.Add("@post_media_id", request.PostMediaID);
-                parameters.Add("@post_id", request.PostID);
-                parameters.Add("@media_id", request.MediaID);
+        //        parameters.Add("@flag", request.Flag);
+        //        parameters.Add("@post_media_id", request.PostMediaID);
+        //        parameters.Add("@post_id", request.PostID);
+        //        parameters.Add("@media_id", request.MediaID);
 
-                var data = await DBHelper.RunProc<dynamic>(sql, parameters);
+        //        var data = await DBHelper.RunProc<dynamic>(sql, parameters);
 
-                if (data.Any() && data.First().Message == null)
-                {
-                    res.StatusCode = 200;
-                    res.Message = "Success";
-                    res.PostMediaList = data.ToList();
-                }
-                else if (data.Any() && data.First().Message != null)
-                {
-                    var firstRecord = data.First();
-                    res.StatusCode = firstRecord.StatusCode;
-                    res.Message = firstRecord.Message;
-                    res.PostMediaList = null;
-                }
-                else
-                {
-                    res.StatusCode = 400;
-                    res.Message = "No Data";
-                    res.PostMediaList = null;
-                }
-            }
-            catch (Exception ex)
-            {
-                res.StatusCode = 500;
-                res.Message = $"Internal server error: {ex.Message}";
-            }
+        //        if (data.Any() && data.First().Message == null)
+        //        {
+        //            res.StatusCode = 200;
+        //            res.Message = "Success";
+        //            res.PostMediaList = data.ToList();
+        //        }
+        //        else if (data.Any() && data.First().Message != null)
+        //        {
+        //            var firstRecord = data.First();
+        //            res.StatusCode = firstRecord.StatusCode;
+        //            res.Message = firstRecord.Message;
+        //            res.PostMediaList = null;
+        //        }
+        //        else
+        //        {
+        //            res.StatusCode = 400;
+        //            res.Message = "No Data";
+        //            res.PostMediaList = null;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.StatusCode = 500;
+        //        res.Message = $"Internal server error: {ex.Message}";
+        //    }
 
-            return res;
-        }
+        //    return res;
+        //}
     }
 }

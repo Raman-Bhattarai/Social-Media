@@ -30,6 +30,7 @@ namespace Services.Service
                 var parameters = new DynamicParameters();
 
                 parameters.Add("@userid", request.UserID);
+                parameters.Add("@authcode", request.AuthCode);
                 parameters.Add("@flag", request.Flag);
                 parameters.Add("@platform_id", request.PlatformID);
                 parameters.Add("@platform_name", request.PlatformName);
@@ -91,12 +92,9 @@ namespace Services.Service
         public async Task<SocialAccountResponse> SocialAccounnt(SocialAccountModel request)
         {
             var res = new SocialAccountResponse();
-            if (request.Flag == "UC" || request.Flag == "GC" || request.Flag == "GCC" || request.Flag == "UPC")
-            {
-                res.StatusCode = 400;
-                res.Message = "Invalid Flag";
-                return res;
-            }
+            string[] allowed = { "I", "U", "S", "SI", "SPI", "DE", "RE", "R" };
+            if (!allowed.Contains(request.Flag))
+                return new SocialAccountResponse { StatusCode = 400, Message = "Invalid Flag" };
             try
             {
                 var sql = "sp_social_account";

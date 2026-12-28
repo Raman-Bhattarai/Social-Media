@@ -49,7 +49,8 @@ namespace Model.Model
     public class PostPlatformModel
     {
         public int? UserID { get; set; }
-        public string Flag { get; set; }
+        public string? AuthCode { get; set; }
+        public string? Flag { get; set; }
         public int? PostPlatformID { get; set; }
         public int? PostID { get; set; }
         public int? SocialID { get; set; }

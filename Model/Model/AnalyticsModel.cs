@@ -6,6 +6,13 @@ using System.Threading.Tasks;
 
 namespace Model.Model
 {
+    public class AnalyticsRequest
+    {
+        public int UserID { get; set; }
+        public string? AuthCode { get; set; }
+        public long PostPlatformID { get; set; }
+    }
+
     public class AnalyticsDataModel
     {
         public long PostPlatformID { get; set; }
@@ -20,10 +27,11 @@ namespace Model.Model
 
     public class AnalyticsCredentials
     {
-        public string PlatformPostId { get; set; }
+        public string? PlatformPostId { get; set; }
         public string? OrganizationUrn { get; set; }
-        public string AccessToken { get; set; }
-        public string RefreshToken { get; set; }
+        public string? AccessToken { get; set; }
+        public string? PageAccessToken { get; set; }
+        public string? RefreshToken { get; set; }
         public DateTime? AccessTokenExpiresAt { get; set; }
         public DateTime? RefreshTokenExpiresAt { get; set; }
     }

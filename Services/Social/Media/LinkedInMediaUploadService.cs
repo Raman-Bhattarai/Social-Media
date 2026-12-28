@@ -1,4 +1,5 @@
-﻿using Model.SocialModel;
+﻿using Model;
+using Model.SocialModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,7 @@ namespace Services.Social.Media
             string storagePath,
             long postPlatformID)
         {
+            storagePath = PathConstant.media_path_from_url(storagePath);
             var bytes = await File.ReadAllBytesAsync(storagePath);
             var contentType = GetContentType(storagePath);
 
